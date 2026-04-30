@@ -51,12 +51,13 @@ jobs:
         continue-on-error: true
 
       # Step 6: Run OPA tests
-      # This runs all *_test.rego files in the current directory
+      # This runs all *_test.rego files in the root directory only
+      # Using *.rego pattern prevents OPA from scanning node_modules
       # The -v flag provides verbose output showing all test details
       # Tests validate that the policy behaves as expected
       # Tests also validate Rego syntax automatically
       - name: Run OPA policy tests
-        run: opa test . -v
+        run: opa test *.rego -v
 
       # Step 7: Check Node.js app for runtime errors
       # This starts the app briefly in the background to ensure it doesn't crash on startup
