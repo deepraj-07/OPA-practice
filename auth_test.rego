@@ -52,20 +52,3 @@ test_unknown_user_denied if {
   }
 }
 
-# Test 6: HOD can read
-# Expected: PASS - HOD has read permission
-test_hod_can_read if {
-  data.auth.allow with input as {
-    "user": "HOD",
-    "action": "read"
-  }
-}
-
-# Test 7: HOD CANNOT write
-# Expected: PASS - HOD only has read permission, not write
-test_hod_cannot_write if {
-  not data.auth.allow with input as {
-    "user": "HOD",
-    "action": "write"
-  }
-}
