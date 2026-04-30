@@ -1,0 +1,16 @@
+{
+  "name": "opa-integration",
+  "version": "1.0.0",
+  "description": "Node.js application that integrates with Open Policy Agent (OPA)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "keywords": ["opa", "express", "policy", "authorization"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.6.0"
+  }
+}

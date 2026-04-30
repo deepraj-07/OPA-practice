@@ -1,0 +1,173 @@
+OPA Integration Project - Setup and Testing Guide
+==================================================
+
+PROJECT STRUCTURE:
+- auth.rego          (OPA policy file - already present)
+- package.json       (Node.js dependencies and scripts)
+- app.js             (Express server with OPA integration)
+- notes.txt          (This file)
+
+SETUP INSTRUCTIONS:
+====================
+
+1. Install Node.js dependencies:
+   npm install
+
+2. Make sure auth.rego is in the root folder (should already be there)
+
+
+STEP-BY-STEP WORKFLOW:
+======================
+
+STEP 1: Start OPA Server (using Docker)
+-------
+Run OPA in a Docker container:
+
+  docker run -d -p 8181:8181 --name opa openpolicyagent/opa run --server --addr :8181
+
+Note: 
+- The "-d" flag runs it in detached mode (background)
+- Replace "opa" with a different name if you already have a container with that name
+- To stop: docker stop opa
+- To remove: docker rm opa
+
+
+STEP 2: Upload Your Policy
+-----------
+Upload the auth.rego policy to OPA:
+
+  curl -X PUT http://localhost:8181/v1/policies/auth --data-binary @auth.rego
+
+Expected response: A JSON object with policy metadata (if successful)
+
+
+STEP 3: Test OPA Policy Directly (Optional)
+------------------
+Test if the policy is working with a direct API call:
+
+  curl -X POST http://localhost:8181/v1/data/auth/allow `
+  -H "Content-Type: application/json" `
+  -d "{\"input\": {\"user\": \"student\", \"action\": \"read\"}}"
+
+Expected response: {"result": true} or {"result": false}
+
+
+STEP 4: Start Your Node.js Application
+-----------
+In a new terminal/PowerShell window:
+
+  npm start
+
+The Express server will start on http://localhost:3000
+
+
+STEP 5: Test Your Application
+-----------
+Test the /check route using curl or Postman:
+
+Using curl:
+  curl -X POST http://localhost:3000/check `
+  -H "Content-Type: application/json" `
+  -d "{\"user\": \"student\", \"action\": \"read\"}"
+
+Using PowerShell:
+  $body = @{
+    user   = "student"
+    action = "read"
+  } | ConvertTo-Json
+  
+  Invoke-WebRequest -Uri "http://localhost:3000/check" `
+    -Method POST `
+    -Headers @{"Content-Type"="application/json"} `
+    -Body $body
+
+
+EXPECTED OUTPUT:
+================
+If auth.rego allows the request:
+{
+  "success": true,
+  "decision": {"result": true},
+  "message": "Access allowed"
+}
+
+If auth.rego denies the request:
+{
+  "success": true,
+  "decision": {"result": false},
+  "message": "Access denied"
+}
+
+
+TROUBLESHOOTING:
+================
+
+Q: Error "Connection refused" when running the app?
+A: Make sure OPA server is running. Check: curl http://localhost:8181/
+
+Q: Error "policy not found"?
+A: Make sure you uploaded the policy. Run the curl PUT command in STEP 2.
+
+Q: Want to see detailed logs?
+A: Run OPA with debug logging:
+   docker run -d -p 8181:8181 --name opa openpolicyagent/opa run --server --addr :8181 --log-level debug
+
+Q: Want to view OPA logs?
+A: docker logs opa
+
+Q: Need to restart OPA?
+A: docker restart opa
+
+Q: Want to check which policies are loaded?
+A: curl http://localhost:8181/v1/policies
+
+
+USEFUL DOCKER COMMANDS:
+=======================
+docker ps                          (List running containers)
+docker ps -a                       (List all containers)
+docker logs opa                    (View OPA container logs)
+docker logs -f opa                 (Follow OPA logs in real-time)
+docker stop opa                    (Stop OPA container)
+docker start opa                   (Start stopped OPA container)
+docker rm opa                      (Remove OPA container)
+docker run --rm -p 8181:8181 openpolicyagent/opa run --server --addr :8181  (Run without saving container)
+
+
+PROJECT FILES OVERVIEW:
+=======================
+
+package.json
+- Defines project metadata and dependencies
+- Includes Express.js for the web server
+- Includes axios for making HTTP requests to OPA
+- Defines "npm start" script
+
+app.js
+- Creates an Express server on port 3000
+- GET /          - Simple status check
+- POST /check    - Accepts user/action input and queries OPA for authorization decision
+- Handles errors gracefully
+- Logs all interactions for debugging
+
+auth.rego
+- Your OPA policy file (already present)
+- Defines authorization rules
+- Must be loaded into OPA before testing
+
+
+QUICK START (Copy & Paste):
+===========================
+
+Terminal 1 - Start OPA:
+docker run -d -p 8181:8181 --name opa openpolicyagent/opa run --server --addr :8181
+
+Upload policy:
+curl -X PUT http://localhost:8181/v1/policies/auth --data-binary @auth.rego
+
+Terminal 2 - Start Node.js app:
+npm install
+npm start
+
+Terminal 3 - Test:
+curl -X POST http://localhost:3000/check -H "Content-Type: application/json" -d "{\"user\": \"student\", \"action\": \"read\"}"
