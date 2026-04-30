@@ -1,67 +1,69 @@
 # OPA Policy Tests for auth.rego
 # These tests validate that the authorization policy works as expected
 # Run with: opa test . -v
+# 
+# Important: Use data.auth.allow to reference the allow rule from auth.rego package
 
 package auth
 
 # Test 1: Admin can read
-# Expected: allow should be true (admin has access to any action)
+# Expected: PASS - admin has access to any action
 test_admin_can_read {
-  allow with input as {
+  data.auth.allow with input as {
     "user": "admin",
     "action": "read"
   }
 }
 
 # Test 2: Admin can write
-# Expected: allow should be true (admin has access to any action)
+# Expected: PASS - admin has access to any action
 test_admin_can_write {
-  allow with input as {
+  data.auth.allow with input as {
     "user": "admin",
     "action": "write"
   }
 }
 
 # Test 3: Student can read
-# Expected: allow should be true (student has read permission)
+# Expected: PASS - student has read permission
 test_student_can_read {
-  allow with input as {
+  data.auth.allow with input as {
     "user": "student",
     "action": "read"
   }
 }
 
 # Test 4: Student CANNOT write
-# Expected: allow should be false (student only has read permission)
+# Expected: PASS - student only has read permission, not write
 test_student_cannot_write {
-  not allow with input as {
+  not data.auth.allow with input as {
     "user": "student",
     "action": "write"
   }
 }
 
-# Test 5: Unknown user cannot access
-# Expected: allow should be false (default is deny)
+# Test 5: Unknown user denied
+# Expected: PASS - unknown user should be denied (default deny)
 test_unknown_user_denied {
-  not allow with input as {
+  not data.auth.allow with input as {
     "user": "unknown",
     "action": "read"
   }
 }
 
 # Test 6: HOD can read
-# Expected: allow should be true (HOD has read permission)
+# Expected: PASS - HOD has read permission
 test_hod_can_read {
-  allow with input as {
+  data.auth.allow with input as {
     "user": "HOD",
     "action": "read"
   }
 }
 
 # Test 7: HOD CANNOT write
-# Expected: allow should be false (HOD only has read permission)
+# Expected: PASS - HOD only has read permission, not write
 test_hod_cannot_write {
-  not allow with input as {
+  not data.auth.allow with input as {
     "user": "HOD",
     "action": "write"
   }

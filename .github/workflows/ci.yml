@@ -20,11 +20,11 @@ jobs:
     steps:
       # Step 1: Checkout the code from the repository
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       # Step 2: Set up Node.js (version 18)
       - name: Set up Node.js 18
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
 
@@ -48,14 +48,13 @@ jobs:
       # The --fail flag makes the command exit with error code 1 if formatting is needed
       - name: Validate Rego syntax (auth.rego)
         run: opa fmt --fail auth.rego
-        continue-on-error: false
 
       # Step 6: Run OPA tests
       # This runs all *_test.rego files in the current directory
+      # The -v flag provides verbose output showing all test details
       # Tests validate that the policy behaves as expected
       - name: Run OPA policy tests
         run: opa test . -v
-        continue-on-error: false
 
       # Step 7: Check Node.js app for runtime errors
       # This starts the app briefly in the background to ensure it doesn't crash on startup
